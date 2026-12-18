@@ -90,6 +90,12 @@ the user-facing VRR/G-Sync smooth-mode alternative from the Fortnite path.
   NSIS installer at `src-tauri/target/release/bundle/nsis/`; the local command
   stopped only at the documented updater-signing boundary because the private
   Tauri signing key is intentionally held by CI.
+- GitHub Actions run `50189823116` completed successfully. The public
+  `v0.4.43` release is non-draft and non-prerelease and contains the signed
+  installer, `.sig`, and `latest.json`; the public updater manifest reports
+  version `0.4.43` and points at the signed installer.
+- The MaxxTopia release-sync run `50191043546` completed successfully and its
+  follow-up Cloudflare Pages deployment `50191145040` completed successfully.
 - Tracked shipped PowerShell, batch, and command scripts passed the ASCII-only
   check required by the project instructions.
 - A serial targeted native `cargo check` passed after the first-time dependency
@@ -99,6 +105,11 @@ the user-facing VRR/G-Sync smooth-mode alternative from the Fortnite path.
   limits; it did not produce an edited-source diagnostic.
 - No native Windows apply, reboot, NVPI import, or real Fortnite Match Scan was
   run in this source-only pass.
+- The two temporary Cargo caches created for this work,
+  `E:\optimizationmaxxing-cargo-target` and
+  `E:\optimizationmaxxing-cargo-target-serial`, were removed after release
+  verification. They were disposable build outputs; app data, restore state,
+  release artifacts, and unrelated dirty files were not removed.
 
 The automated web/catalog/profile results above are current after the local
 changes. They still do not prove that a real NVIDIA driver accepts the
@@ -107,18 +118,17 @@ per-game G-SYNC values on every driver, or that gameplay improves.
 ## Release state
 
 - Current local package version is `0.4.43`.
-- The worktree includes the already-live v0.4.42 baseline plus the pending
-  v0.4.43 NVPI/G-SYNC changes; the public v0.4.42 remains the last verified
-  release until the signed CI workflow completes.
-- The intended release commit and tag are `v0.4.43`. The unrelated dirty
+- Commit `7e2c09f` and tag `v0.4.43` are pushed to `origin/main`, and the
+  signed release is live at the GitHub release URL. The unrelated dirty
   continuity/backup and generated-schema files remain outside the release
   scope.
 
 ## Best next action
 
-Finish the signed v0.4.43 release through CI, then run the real Windows
-acceptance gate: use `Choose NVPI .exe` with an authorized official NVPI
-extraction (including an E: or USB path), apply the Fortnite Extreme profile,
-verify the app reports the expected 12-setting Fortnite block, restore and
-verify rollback, reboot, and run a same-scene Fortnite Match Scan. Do not call
-the raw path proven until the device/NVPI/gameplay gate is complete.
+Install/update to the live v0.4.43 build on the target gaming PC, then run the
+real Windows acceptance gate: use `Choose NVPI .exe` with an authorized
+official NVPI extraction (including an E: or USB path), apply the Fortnite
+Extreme profile, verify the app reports the expected 12-setting Fortnite
+block, restore and verify rollback, reboot, and run a same-scene Fortnite Match
+Scan. Do not call the raw path proven until the device/NVPI/gameplay gate is
+complete.
