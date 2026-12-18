@@ -476,6 +476,11 @@ export async function nvpiStatus(): Promise<NvpiStatus> {
   return invoke<NvpiStatus>('nvpi_status')
 }
 
+/** Save a validated NVPI executable path, including an extracted USB copy. */
+export async function nvpiSetExecutablePath(path: string): Promise<NvpiStatus> {
+  return invoke<NvpiStatus>('nvpi_set_executable_path', { path })
+}
+
 /** Apply the app-owned aggressive Fortnite NVPI profile with one UAC boundary. */
 export async function applyNvpiFortniteExtreme(): Promise<NvpiOperationResult> {
   return invoke<NvpiOperationResult>('nvpi_apply_fortnite_extreme')

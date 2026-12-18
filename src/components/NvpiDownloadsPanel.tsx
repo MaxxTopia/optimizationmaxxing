@@ -32,11 +32,11 @@ const PROFILES: NipProfile[] = [
     filename: 'fortnite-extreme.nip',
     label: 'Fortnite — Extreme performance',
     exes: 'FortniteClient-Win64-Shipping.exe, FortniteLauncher.exe',
-    settingsCount: 9,
+    settingsCount: 12,
     highlight: true,
     experimental: true,
     blurb:
-      'Nine aggressive, standard NVIDIA driver controls: maximum-performance power mode, VSync off, high-performance filtering, driver optimizations on, and FXAA/MFAA off. It can add shimmer or reduce image quality; it cannot increase Fortnite item draw distance.',
+      'Twelve aggressive, standard NVIDIA driver controls: maximum-performance power mode, VSync off, Fortnite-only driver-side G-SYNC off, high-performance filtering, driver optimizations on, and FXAA/MFAA off. It can add shimmer or reduce image quality; it cannot increase Fortnite item draw distance.',
   },
   {
     filename: 'fortnite-pinnacle.nip',
@@ -50,10 +50,10 @@ const PROFILES: NipProfile[] = [
     filename: 'fortnite-clean-render.nip',
     label: 'Fortnite — performance render lab (legacy)',
     exes: 'FortniteClient-Win64-Shipping.exe, FortniteLauncher.exe',
-    settingsCount: 9,
+    settingsCount: 12,
     experimental: true,
     blurb:
-      'Nine-setting aggressive-but-standard driver experiment for the same Fortnite profile as the latency baseline. Import only one Fortnite variant at a time; it can add shimmer or image-quality loss and does not remove foliage, clouds, terrain, or alter visibility.',
+      'Twelve-setting aggressive-but-standard driver experiment for the same Fortnite profile as the latency baseline, including Fortnite-only driver-side G-SYNC off. Import only one Fortnite variant at a time; it can add shimmer or image-quality loss and does not remove foliage, clouds, terrain, or alter visibility.',
   },
   {
     filename: 'valorant.nip',

@@ -22,6 +22,7 @@ use crate::engine::elevation;
 const FORTNITE_EXTREME_PROFILE: &str =
     include_str!("../../public/nvpi-profiles/fortnite-extreme.nip");
 const PROFILE_ID: &str = "fortnite-extreme";
+const NVPI_EXE_NAME: &str = "nvidiaProfileInspector.exe";
 
 #[derive(Debug, Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -68,6 +69,10 @@ fn backup_archive_path(stamp: &str) -> PathBuf {
         .join(format!("fortnite-before-{stamp}.nip"))
 }
 
+fn configured_executable_path() -> PathBuf {
+    data_root().join("nvidia-profile-inspector-path.txt")
+}
+
 fn after_path() -> PathBuf {
     data_root().join("state").join("fortnite-after.nip")
 }
@@ -93,11 +98,29 @@ fn push_candidate(candidates: &mut Vec<PathBuf>, path: PathBuf) {
     }
 }
 
+fn is_nvpi_executable(path: &Path) -> bool {
+    path.is_file()
+        && path
+            .file_name()
+            .and_then(|name| name.to_str())
+            .is_some_and(|name| name.eq_ignore_ascii_case(NVPI_EXE_NAME))
+}
+
+fn configured_nvpi() -> Option<PathBuf> {
+    let stored = fs::read_to_string(configured_executable_path()).ok()?;
+    let candidate = PathBuf::from(stored.trim());
+    is_nvpi_executable(&candidate).then_some(candidate)
+}
+
 /// Locate only an executable the user has already installed. This intentionally
 /// does not recursively search a drive or download an untrusted binary.
 fn locate_nvpi() -> Option<PathBuf> {
+    if let Some(configured) = configured_nvpi() {
+        return Some(configured);
+    }
+
     let mut candidates = Vec::new();
-    let exe_name = "nvidiaProfileInspector.exe";
+    let exe_name = NVPI_EXE_NAME;
 
     let env_dirs = ["ProgramFiles", "ProgramFiles(x86)", "LOCALAPPDATA"];
     for variable in env_dirs {
@@ -150,6 +173,22 @@ fn locate_nvpi() -> Option<PathBuf> {
     }
 
     candidates.into_iter().next()
+}
+
+/// Persist a user-selected NVPI executable after validating both its filename
+/// and that it exists. This enables extracted USB/removable-drive copies while
+/// keeping the backend from accepting an arbitrary executable path.
+pub fn set_executable_path(path: String) -> Result<NvpiStatus> {
+    let candidate = PathBuf::from(path.trim());
+    if !is_nvpi_executable(&candidate) {
+        return Err(anyhow!(
+            "Select the nvidiaProfileInspector.exe file itself; the selected path was not a valid existing NVPI executable."
+        ));
+    }
+    fs::create_dir_all(data_root()).context("creating NVPI settings directory")?;
+    fs::write(configured_executable_path(), path_text(&candidate))
+        .context("saving the selected NVPI executable path")?;
+    status()
 }
 
 fn decode_profile(bytes: &[u8]) -> String {
@@ -284,7 +323,7 @@ fn apply_script(
     after: &Path,
 ) -> String {
     format!(
-        "$ErrorActionPreference='Stop'; $nvpi={}; $profile={}; $backup={}; $archive={}; $after={}; $exportDirectory=Split-Path -Parent $nvpi; function Invoke-Nvpi([string[]]$Arguments){{ $p=Start-Process -FilePath $nvpi -ArgumentList $Arguments -Wait -PassThru -WindowStyle Hidden; if($p.ExitCode -ne 0){{ throw ('NVIDIA Profile Inspector exited with code '+$p.ExitCode) }} }}; function Copy-Latest([string]$Destination){{ $candidate=Get-ChildItem -LiteralPath $exportDirectory -Filter '*.nip' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if($null -eq $candidate){{ throw 'NVIDIA Profile Inspector did not export a .nip file.' }}; Copy-Item -LiteralPath $candidate.FullName -Destination $Destination -Force }}; Invoke-Nvpi @('-exportCustomized'); Copy-Latest $backup; Copy-Latest $archive; Invoke-Nvpi @('-silentImport',$profile); Invoke-Nvpi @('-exportCustomized'); Copy-Latest $after",
+        "$ErrorActionPreference='Stop'; $nvpi={}; $profile={}; $backup={}; $archive={}; $after={}; $exportDirectory=Split-Path -Parent $nvpi; function Quote-Argument([string]$Value){{ return ('\"' + $Value + '\"') }}; function Invoke-Nvpi([string[]]$Arguments){{ $p=Start-Process -FilePath $nvpi -ArgumentList $Arguments -WorkingDirectory $exportDirectory -Wait -PassThru -WindowStyle Hidden; if($p.ExitCode -ne 0){{ throw ('NVIDIA Profile Inspector exited with code '+$p.ExitCode) }} }}; function Copy-Latest([string]$Destination){{ $candidate=Get-ChildItem -LiteralPath $exportDirectory -Filter '*.nip' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if($null -eq $candidate){{ throw 'NVIDIA Profile Inspector did not export a .nip file.' }}; Copy-Item -LiteralPath $candidate.FullName -Destination $Destination -Force }}; Invoke-Nvpi @('-exportCustomized'); Copy-Latest $backup; Copy-Latest $archive; Invoke-Nvpi @('-silentImport',(Quote-Argument $profile)); Invoke-Nvpi @('-exportCustomized'); Copy-Latest $after",
         powershell_literal(executable),
         powershell_literal(profile),
         powershell_literal(backup),
@@ -295,7 +334,7 @@ fn apply_script(
 
 fn restore_script(executable: &Path, backup: &Path, after: &Path) -> String {
     format!(
-        "$ErrorActionPreference='Stop'; $nvpi={}; $backup={}; $after={}; $exportDirectory=Split-Path -Parent $nvpi; function Invoke-Nvpi([string[]]$Arguments){{ $p=Start-Process -FilePath $nvpi -ArgumentList $Arguments -Wait -PassThru -WindowStyle Hidden; if($p.ExitCode -ne 0){{ throw ('NVIDIA Profile Inspector exited with code '+$p.ExitCode) }} }}; function Copy-Latest([string]$Destination){{ $candidate=Get-ChildItem -LiteralPath $exportDirectory -Filter '*.nip' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if($null -eq $candidate){{ throw 'NVIDIA Profile Inspector did not export a .nip file.' }}; Copy-Item -LiteralPath $candidate.FullName -Destination $Destination -Force }}; Invoke-Nvpi @('-silentImport',$backup); Invoke-Nvpi @('-exportCustomized'); Copy-Latest $after",
+        "$ErrorActionPreference='Stop'; $nvpi={}; $backup={}; $after={}; $exportDirectory=Split-Path -Parent $nvpi; function Quote-Argument([string]$Value){{ return ('\"' + $Value + '\"') }}; function Invoke-Nvpi([string[]]$Arguments){{ $p=Start-Process -FilePath $nvpi -ArgumentList $Arguments -WorkingDirectory $exportDirectory -Wait -PassThru -WindowStyle Hidden; if($p.ExitCode -ne 0){{ throw ('NVIDIA Profile Inspector exited with code '+$p.ExitCode) }} }}; function Copy-Latest([string]$Destination){{ $candidate=Get-ChildItem -LiteralPath $exportDirectory -Filter '*.nip' -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if($null -eq $candidate){{ throw 'NVIDIA Profile Inspector did not export a .nip file.' }}; Copy-Item -LiteralPath $candidate.FullName -Destination $Destination -Force }}; Invoke-Nvpi @('-silentImport',(Quote-Argument $backup)); Invoke-Nvpi @('-exportCustomized'); Copy-Latest $after",
         powershell_literal(executable),
         powershell_literal(backup),
         powershell_literal(after),
@@ -472,10 +511,21 @@ mod tests {
     #[test]
     fn bundled_extreme_profile_has_expected_fortnite_settings() {
         let expected = expected_pairs();
-        assert_eq!(expected.len(), 9);
+        assert_eq!(expected.len(), 12);
         let (verified, matched, count) = verify_extreme_export(FORTNITE_EXTREME_PROFILE);
         assert!(verified);
         assert_eq!(matched, count);
+    }
+
+    #[test]
+    fn bundled_extreme_profile_does_not_change_global_gsync_state() {
+        let expected = expected_pairs();
+        assert!(!expected
+            .iter()
+            .any(|(name, _)| name == "GSYNC - Global Feature"));
+        assert!(!expected
+            .iter()
+            .any(|(name, _)| name == "GSYNC - Global Mode"));
     }
 
     #[test]
@@ -493,5 +543,22 @@ mod tests {
             powershell_literal(path),
             "'C:\\Users\\O''Reilly\\Fortnite.nip'"
         );
+    }
+
+    #[test]
+    fn nvpi_import_arguments_quote_managed_paths_and_pin_working_directory() {
+        let script = apply_script(
+            Path::new(r"E:\NVIDIA Profile Inspector\nvidiaProfileInspector.exe"),
+            Path::new(
+                r"C:\Users\Test User\AppData\Local\optmaxxing\nvpi\managed\fortnite-extreme.nip",
+            ),
+            Path::new(
+                r"C:\Users\Test User\AppData\Local\optmaxxing\nvpi\backups\fortnite-previous.nip",
+            ),
+            Path::new(r"C:\Users\Test User\AppData\Local\optmaxxing\nvpi\backups\archive.nip"),
+            Path::new(r"C:\Users\Test User\AppData\Local\optmaxxing\nvpi\state\after.nip"),
+        );
+        assert!(script.contains("-WorkingDirectory $exportDirectory"));
+        assert!(script.contains("Invoke-Nvpi @('-silentImport',(Quote-Argument $profile))"));
     }
 }

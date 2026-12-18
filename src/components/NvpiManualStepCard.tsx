@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { applyNvpiFortniteExtreme, inTauri, nvpiStatus, restoreNvpiFortnite, type NvpiOperationResult, type NvpiStatus } from '../lib/tauri'
+import { open as openFileDialog } from '@tauri-apps/plugin-dialog'
+import { applyNvpiFortniteExtreme, inTauri, nvpiSetExecutablePath, nvpiStatus, restoreNvpiFortnite, type NvpiOperationResult, type NvpiStatus } from '../lib/tauri'
 import { confirmAction } from '../lib/confirm'
 
 interface NvpiManualStepCardProps {
@@ -14,7 +15,7 @@ function errorText(error: unknown): string {
 }
 
 /**
- * Two-button NVIDIA Profile Inspector flow.
+ * Guided NVIDIA Profile Inspector flow.
  *
  * NVPI owns the driver database, so the backend exports a full customized
  * profile before importing the app-owned Fortnite profile and then verifies
@@ -25,7 +26,7 @@ export function NvpiManualStepCard({ gpuVendor, canApply = false }: NvpiManualSt
   const isNvidia = /nvidia|geforce|rtx|gtx/i.test(gpuVendor ?? '')
   const native = inTauri()
   const [status, setStatus] = useState<NvpiStatus | null>(null)
-  const [busy, setBusy] = useState<'apply' | 'restore' | 'refresh' | null>(null)
+  const [busy, setBusy] = useState<'apply' | 'restore' | 'refresh' | 'choose' | null>(null)
   const [result, setResult] = useState<NvpiOperationResult | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -35,6 +36,26 @@ export function NvpiManualStepCard({ gpuVendor, canApply = false }: NvpiManualSt
     setError(null)
     try {
       setStatus(await nvpiStatus())
+    } catch (e) {
+      setError(errorText(e))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function chooseExecutable() {
+    if (!native) return
+    setBusy('choose')
+    setError(null)
+    try {
+      const selected = await openFileDialog({
+        title: 'Select NVIDIA Profile Inspector',
+        multiple: false,
+        directory: false,
+        filters: [{ name: 'NVIDIA Profile Inspector', extensions: ['exe'] }],
+      })
+      if (typeof selected !== 'string') return
+      setStatus(await nvpiSetExecutablePath(selected))
     } catch (e) {
       setError(errorText(e))
     } finally {
@@ -53,7 +74,7 @@ export function NvpiManualStepCard({ gpuVendor, canApply = false }: NvpiManualSt
   async function apply() {
     if (!native || !canApply) return
     const accepted = await confirmAction(
-      'Apply the Fortnite Extreme NVIDIA profile? OptimizationMaxxing will export your current customized NVIDIA profiles first, import the 9-setting profile, and verify the exported result. This can change image quality and is not an FPS or latency guarantee.',
+      'Apply the Fortnite Extreme NVIDIA profile? OptimizationMaxxing will export your current customized NVIDIA profiles first, import the 12-setting profile, and verify the exported result. This includes Fortnite-only driver-side G-SYNC off. It can change image quality and is not an FPS or latency guarantee.',
     )
     if (!accepted) return
     setBusy('apply')
@@ -97,7 +118,7 @@ export function NvpiManualStepCard({ gpuVendor, canApply = false }: NvpiManualSt
       : status === null
         ? 'Checking for an installed NVIDIA Profile Inspector…'
       : status?.available === false
-        ? 'NVPI was not found in the common install, Downloads, Documents, or PATH locations.'
+        ? 'NVPI was not found in the common install, Downloads, Documents, or PATH locations. If it is extracted on a USB/removable drive, use Choose NVPI .exe below.'
         : null
 
   return (
@@ -110,10 +131,23 @@ export function NvpiManualStepCard({ gpuVendor, canApply = false }: NvpiManualSt
         <h3 className="text-sm font-semibold text-text">Fortnite Extreme profile</h3>
         <p className="text-xs leading-relaxed text-text-muted">
           This is the aggressive normal-driver-controls profile: maximum performance power mode,
-          VSync off, high-performance texture filtering, driver optimizations on, and FXAA/MFAA
-          off. It may reduce image quality or add shimmer. The app exports your current customized
-          profiles first, so the restore button has a real rollback file.
+          VSync off, high-performance texture filtering, driver optimizations on, FXAA/MFAA off,
+          and Fortnite-only driver-side G-SYNC off. It may reduce image quality or add
+          shimmer. The app exports your current customized profiles first, so the restore button
+          has a real rollback file.
         </p>
+      </div>
+
+      <div className="rounded-md border border-violet-300/25 bg-violet-300/5 px-3 py-2 space-y-1.5">
+        <p className="text-[11px] font-semibold text-violet-100">Why popular “extreme” toggles are not forced</p>
+        <ul className="space-y-1 text-[11px] leading-snug text-text-muted">
+          <li><strong className="text-text">Ultra Low Latency:</strong> Fortnite&apos;s in-game NVIDIA Reflex owns the render queue when enabled, so driver Ultra is redundant and can fight the game path.</li>
+          <li><strong className="text-text">Ultra Low Latency - CPL State:</strong> this is a Control Panel state/mirror, not an independent performance boost. Changing it alone does not lower latency.</li>
+          <li><strong className="text-text">Threaded optimization:</strong> NVIDIA defines this as an OpenGL control. Fortnite&apos;s DirectX/Performance renderer is not a valid reason to force it Off; leave it at driver default/Auto.</li>
+          <li><strong className="text-text">Shader cache:</strong> keep it enabled. Clearing or disabling it does not raise competitive FPS and can create shader-compilation stutter.</li>
+          <li><strong className="text-text">G-SYNC:</strong> this profile requests G-SYNC off for Fortnite only; it does not disable G-SYNC globally. The monitor OSD and NVIDIA display-level authorization are separate and may still need to be turned off manually.</li>
+        </ul>
+        <p className="text-[10px] leading-snug text-violet-100/80">For OptimizationMaxxing&apos;s raw competitive path, set the monitor to its highest refresh rate, turn G-Sync/VRR off in the monitor menu, keep V-Sync off, and use Reflex On + Boost in Fortnite. The imported profile handles the Fortnite driver-side request; verify the display/OSD state once because NVPI cannot own every monitor. This path accepts tearing for the shortest practical queue.</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -148,6 +182,16 @@ export function NvpiManualStepCard({ gpuVendor, canApply = false }: NvpiManualSt
             className="underline underline-offset-2 hover:text-text disabled:opacity-45"
           >
             {busy === 'refresh' ? 'checking…' : 'Refresh detection'}
+          </button>
+        )}
+        {native && (
+          <button
+            type="button"
+            onClick={() => void chooseExecutable()}
+            disabled={busy !== null}
+            className="underline underline-offset-2 hover:text-text disabled:opacity-45"
+          >
+            {busy === 'choose' ? 'saving…' : 'Choose NVPI .exe'}
           </button>
         )}
       </div>

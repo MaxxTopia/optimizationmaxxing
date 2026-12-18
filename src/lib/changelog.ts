@@ -12,6 +12,15 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '0.4.43',
+    date: '2026-12-17',
+    highlights: [
+      'FIX **Fortnite NVIDIA profile reliability.** The current 12-setting profiles now include Fortnite-only driver-side G-SYNC off, with app-owned backup, restore, and read-back; monitor OSD control remains explicit.',
+      'FIX **NVPI removable-drive imports.** You can select an extracted NVIDIA Profile Inspector executable from USB or E:, and imports now handle working directories and paths containing spaces.',
+      'IMPROVE **Verification clarity.** Profile metadata, hashes, UI copy, and manual guidance now agree about exactly what the profile changes and what it cannot prove.',
+    ],
+  },
+  {
     version: '0.4.42',
     date: '2026-11-11',
     highlights: [
@@ -75,7 +84,7 @@ export const CHANGELOG: ChangelogEntry[] = [
     version: '0.4.35',
     date: '2026-10-26',
     highlights: [
-      'NEW **Fortnite Extreme NVIDIA profile.** Apply the aggressive nine-setting driver profile from Tune Now or Asta, with an app-owned backup and one-click restore.',
+      'NEW **Fortnite Extreme NVIDIA profile.** Apply the aggressive 12-setting driver profile from Tune Now or Asta, including Fortnite-only driver-side G-SYNC off, with an app-owned backup and one-click restore. The monitor OSD remains a separate manual check.',
       'IMPROVE **NVIDIA verification.** The native flow exports before and after import, reads the Fortnite profile block back, and keeps manual import as a fallback when Profile Inspector is not installed.',
       'IMPROVE **Visibility guidance.** Clarified that Fortnite object and item draw distance is controlled in-game, with the FPS tradeoff explained instead of promising a hidden driver tweak.',
     ],

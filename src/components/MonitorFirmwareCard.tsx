@@ -29,7 +29,7 @@ const MONITOR_SETTINGS: MonitorSettings[] = [
       { label: 'AlienVision Dark Stabilizer', value: '2', why: 'Lifts dark scenes a touch without crushing contrast — pro Fortnite consensus' },
       { label: 'Game / Preset Mode', value: 'FPS', why: 'Locks gamma + saturation to a competitive-friendly profile' },
       { label: 'Smart HDR', value: 'OFF', why: 'HDR processing can add latency on some panels; verify with the monitor\'s own mode and a trusted latency test' },
-      { label: 'AMD FreeSync / NVIDIA G-Sync Compatible', value: 'Test OFF first', why: 'Latency-first baseline when FPS stays above refresh. If frametime spikes or tearing are visible, compare VRR on with the panel and frame cap; there is no universal pro setting.' },
+      { label: 'AMD FreeSync / NVIDIA G-Sync Compatible', value: 'OFF', why: 'OptimizationMaxxing raw-performance path: accept tearing to avoid the VRR/V-Sync queue. The Fortnite NVPI profile handles the driver-side request; the monitor OSD remains manual.' },
       { label: 'V-Sync (in-game + NVCP)', value: 'OFF everywhere', why: 'Eliminates the V-Sync queue. Tearing at 360+ Hz is effectively invisible on this panel' },
       { label: 'NVIDIA Reflex', value: 'On + BOOST', why: 'Caps the driver\'s pre-render queue + raises GPU clocks during the queue-empty window. Replaces what G-Sync was doing for frame pacing, with less latency' },
       { label: 'Sharpness', value: '50 (default)', why: 'Avoid over-sharpening — adds halos to outlines pros use for aim cues' },
@@ -46,7 +46,7 @@ const MONITOR_SETTINGS: MonitorSettings[] = [
       { label: 'Refresh rate', value: '360 Hz', why: 'Native max — set in Windows display + game' },
       { label: 'Response time', value: 'Super Fast', why: 'Lowest perceptible overshoot on this panel' },
       { label: 'Dark Stabilizer', value: '2-3', why: 'Lifts shadow detail without losing contrast — Bugha runs 2' },
-      { label: 'NVIDIA G-Sync', value: 'A/B test OFF vs ON', why: 'Use OFF as the latency-first baseline when the rig can hold refresh. If tearing or frametime variance matters more, test VRR with the same cap and Reflex setting; panel behavior and user sensitivity decide the winner.' },
+      { label: 'NVIDIA G-Sync', value: 'OFF', why: 'Raw competitive path: prioritize minimum queue latency and accept tearing. The Fortnite NVPI profile handles the driver-side request; verify the monitor OSD separately.' },
       { label: 'Preset Mode', value: 'FPS', why: 'Locks color + gamma for competitive contrast' },
       { label: 'Smart HDR', value: 'OFF', why: 'HDR processing can add latency on some panels; verify the panel mode with a trusted latency test' },
       { label: 'Sharpness', value: '50', why: 'Default — over-sharpening adds outline halos' },
@@ -89,7 +89,7 @@ const MONITOR_SETTINGS: MonitorSettings[] = [
       { label: 'Response time', value: 'Super Fast', why: 'Cleanest pixel response without visible inverse ghosting' },
       { label: 'Dark Stabilizer', value: '2', why: 'Conservative shadow lift; Reet runs ~2' },
       { label: 'Preset Mode', value: 'FPS', why: 'Locks color + gamma to competitive' },
-      { label: 'G-Sync / FreeSync', value: 'A/B test per panel', why: 'At 240+ Hz, start with VRR off if FPS is stable above refresh, then compare against VRR on with identical game settings. Keep the mode that wins your frametime and tear-visibility check.' },
+      { label: 'G-Sync / FreeSync', value: 'OFF', why: 'Raw competitive path: use the panel at its maximum refresh with V-Sync off. The Fortnite NVPI profile handles the driver-side request; verify the monitor OSD separately.' },
     ],
     sourceUrl: 'https://prosettings.net/players/reet/',
     sourceLabel: 'ProSettings — Reet config',
@@ -228,11 +228,11 @@ export function MonitorFirmwareCard() {
               <p className="pt-2 border-t border-border text-[11px] text-text-subtle leading-snug">
                 No curated competitive-OSD entry for this model yet. Defaults that work: refresh =
                 native max, response time = "Fast" (NOT Extreme — overshoot), Game/FPS preset,
-                HDR OFF, brightness 60-75. For competitive Fortnite at 240+ Hz with stable FPS
-                above refresh, run <strong className="text-text">G-Sync OFF + V-Sync OFF +
-                NVIDIA Reflex On+BOOST</strong> (pros prioritize the marginal latency over
-                tear elimination). For lower-refresh monitors / unstable FPS, leave G-Sync ON
-                and cap FPS 3 below refresh. DM the model to get a dedicated entry added.
+                HDR OFF, brightness 60-75. For the raw competitive Fortnite path, run
+                <strong className="text-text"> G-Sync/FreeSync OFF + V-Sync OFF + maximum refresh
+                + NVIDIA Reflex On+BOOST</strong>. This intentionally accepts tearing to prioritize
+                the shortest practical queue. OptimizationMaxxing does not toggle a monitor OSD
+                automatically. DM the model to get a dedicated entry added.
               </p>
             )}
 

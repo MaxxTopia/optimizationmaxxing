@@ -2348,6 +2348,16 @@ async fn nvpi_status() -> Result<nvpi::NvpiStatus, String> {
         .map_err(|e| format!("{:#}", e))
 }
 
+/// Remember a user-selected NVIDIA Profile Inspector executable. The native
+/// module accepts only an existing file named nvidiaProfileInspector.exe.
+#[tauri::command]
+async fn nvpi_set_executable_path(path: String) -> Result<nvpi::NvpiStatus, String> {
+    tokio::task::spawn_blocking(move || nvpi::set_executable_path(path))
+        .await
+        .map_err(|e| format!("nvpi path task failed: {e}"))?
+        .map_err(|e| format!("{:#}", e))
+}
+
 /// Apply the app-owned aggressive Fortnite profile through one elevated NVPI
 /// invocation. The backend exports the current customized profiles first and
 /// verifies the exported profile after import.
@@ -3311,6 +3321,7 @@ pub fn run() {
             get_tune_preflight,
             enable_system_protection,
             nvpi_status,
+            nvpi_set_executable_path,
             nvpi_apply_fortnite_extreme,
             nvpi_restore_fortnite,
             revert_tweak,

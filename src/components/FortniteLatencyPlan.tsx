@@ -1,60 +1,73 @@
 import { Link } from 'react-router-dom'
 
-/** Practical A/B guidance; none of these settings is a universal preset. */
+/** The single raw-performance path for dedicated competitive Fortnite rigs. */
 export function FortniteLatencyPlan() {
   return (
     <section className="surface-card p-5 space-y-4 border-sky-500/30">
       <div>
-        <p className="text-xs uppercase tracking-widest text-sky-300/80">Fortnite setup</p>
-        <h2 className="text-xl font-bold">Start with these three controlled tests</h2>
+        <p className="text-xs uppercase tracking-widest text-sky-300/80">Fortnite raw performance</p>
+        <h2 className="text-xl font-bold">One competitive path: maximum speed</h2>
         <p className="mt-1 max-w-3xl text-sm leading-relaxed text-text-muted">
-          Change one thing at a time. Keep the setting only when the same in-game test improves
-          more than normal run-to-run variation.
+          OptimizationMaxxing is built for a dedicated gaming rig. The target is the shortest
+          practical render and input path, not tear-free presentation. Asta applies the supported
+          Windows settings; use the checklist below for the game and display controls it cannot
+          safely own.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <div className="rounded-md border border-border bg-bg-base/40 p-4 space-y-2">
-          <p className="text-base font-semibold text-text">1. Render mode, Reflex, and cap</p>
+          <p className="text-base font-semibold text-text">1. Display: remove the queue</p>
           <p className="text-sm leading-relaxed text-text-muted">
-            Compare the render modes available in your installed Fortnite build. On NVIDIA,
-            test Reflex On against On + Boost; compare frame cap and VRR separately. A higher
-            average FPS is not a win if worst frametimes or control feel get worse. Epic describes
-            Performance Mode as an option for low frame rates, not a best setting for every PC.
+            Set the monitor to its highest refresh rate. Turn G-Sync/VRR off and keep V-Sync off
+            in Fortnite and the NVIDIA profile. This path accepts tearing in exchange for the
+            lowest practical queue latency. The Fortnite NVPI profile can request G-Sync off at
+            the driver level, but the monitor's OSD or display-level authorization is separate,
+            so verify that one display setting yourself.
           </p>
-          <a href="https://www.epicgames.com/help/c-32735058/a20197720?lang=en-US" target="_blank" rel="noreferrer" className="inline-flex text-sm text-accent hover:underline">Epic: Fortnite Performance Mode ↗</a>
-          <a href="https://www.nvidia.com/en-us/geforce/news/gfecnt/202009/fortnite-rtx-on-ray-tracing-nvidia-dlss-reflex/" target="_blank" rel="noreferrer" className="block text-sm text-accent hover:underline">NVIDIA: Reflex in Fortnite ↗</a>
+          <a href="https://www.nvidia.com/en-us/geforce/guides/system-latency-optimization-guide/" target="_blank" rel="noreferrer" className="inline-flex text-sm text-accent hover:underline">NVIDIA: system-latency guide ↗</a>
         </div>
         <div className="rounded-md border border-border bg-bg-base/40 p-4 space-y-2">
-          <p className="text-base font-semibold text-text">2. CPU sets and background watcher</p>
+          <p className="text-base font-semibold text-text">2. Fortnite: keep the render path short</p>
           <p className="text-sm leading-relaxed text-text-muted">
-            Start with Windows scheduling and every detected CPU Set available. An ID like 56 is
-            a Windows logical-processor label—not core 56, a speed rank, or a setting to guess.
-            CPU-set assignment is a soft preference. If you test the watcher, start it, launch
-            Fortnite, confirm it sees the game, and compare the same scene with the watcher off.
-            Leave manual pinning alone unless repeated captures show a clear win.
+            Use Performance Mode or the lowest-latency renderer that wins your measured 1% lows.
+            On NVIDIA, use Reflex On + Boost and keep Fortnite's V-Sync off. Use one frame limiter
+            only; uncapped is the raw baseline, while a fixed cap is useful when it produces
+            steadier frame times on the specific rig.
           </p>
-          <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/cpu-sets" target="_blank" rel="noreferrer" className="inline-flex text-sm text-accent hover:underline">Microsoft: how CPU Sets work ↗</a>
+          <a href="https://store.epicgames.com/news/fortnite-on-pc-best-settings-for-competitive-play-in-2026" target="_blank" rel="noreferrer" className="inline-flex text-sm text-accent hover:underline">Epic: competitive PC settings ↗</a>
         </div>
         <div className="rounded-md border border-border bg-bg-base/40 p-4 space-y-2">
-          <p className="text-base font-semibold text-text">3. Ethernet, power, and temperatures</p>
+          <p className="text-base font-semibold text-text">3. Driver and Windows: performance bias</p>
           <p className="text-sm leading-relaxed text-text-muted">
-            Keep required adapter bindings such as IPv4/IPv6 and QoS Packet Scheduler. DSCP is
-            only a packet label; this PC's read-back cannot prove your router or game path honors
-            it. Keep NIC defaults first, test one driver option at a time, and watch for clock or
-            temperature throttling. More aggressive settings can reduce stability without helping.
+            Apply Asta's supported, read-back-safe settings, then explicitly choose the Fortnite
+            Extreme NVIDIA profile when NVIDIA is detected. Keep shader cache enabled. Do not
+            stack driver Ultra Low Latency or CPL overrides on top of Reflex, force Threaded
+            Optimization off, or disable protections just to make the preset look more extreme.
           </p>
-          <a href="https://learn.microsoft.com/en-us/powershell/module/netqos/get-netqospolicy?view=windowsserver2025-ps" target="_blank" rel="noreferrer" className="inline-flex text-sm text-accent hover:underline">Microsoft: inspect QoS policies ↗</a>
+          <a href="https://www.nvidia.com/content/Control-Panel-Help/vLatest/en-us/mergedProjects/nv3d/Manage_3D_Settings_%28reference%29.htm" target="_blank" rel="noreferrer" className="inline-flex text-sm text-accent hover:underline">NVIDIA: driver settings reference ↗</a>
+        </div>
+        <div className="rounded-md border border-border bg-bg-base/40 p-4 space-y-2">
+          <p className="text-base font-semibold text-text">4. CPU, Ethernet, and thermals</p>
+          <p className="text-sm leading-relaxed text-text-muted">
+            Let Windows schedule Fortnite across the detected CPU sets first; the watcher is an
+            optional measured experiment, not a blind core-number guess. Asta changes exposed NIC
+            power and latency properties only when the driver provides read-back. Keep the game at
+            high priority, never Realtime, and watch clocks, temperatures, DPC, and frame-time
+            spikes so the race-car tune does not become thermal throttling.
+          </p>
+          <a href="https://learn.microsoft.com/en-us/windows/win32/procthread/cpu-sets" target="_blank" rel="noreferrer" className="inline-flex text-sm text-accent hover:underline">Microsoft: CPU Sets ↗</a>
         </div>
       </div>
 
       <div className="rounded-md border border-amber-500/30 bg-amber-500/5 p-4 space-y-1.5">
-        <p className="text-base font-semibold text-text">How to decide</p>
+        <p className="text-base font-semibold text-text">Proof that the tune is helping</p>
         <p className="text-sm leading-relaxed text-text-muted">
           Use the same build, driver, Creative route, graphics, cap, display, and background apps.
-          Compare at least three captures in Match Scan; check 1%/0.1% lows and worst frametime.
-          A successful command, synthetic ping, or higher average FPS alone does not prove lower
-          input latency. Repeat after reboot to verify persistence.
+          Capture at least three runs in Match Scan before and after; keep the tune only when
+          average FPS, 1%/0.1% lows, worst frametime, and control feel hold up. A successful
+          command, synthetic ping, or higher average FPS alone does not prove lower input latency.
+          Repeat after reboot to verify persistence.
         </p>
       </div>
 
